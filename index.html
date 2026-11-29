@@ -1,85 +1,37 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Milestone 4 - Three Question Quiz</title>
-<style>
-*{box-sizing:border-box}body{margin:0;padding:28px 16px;min-height:100vh;display:flex;justify-content:center;align-items:flex-start;background:linear-gradient(135deg,#edf2ff,#f8faff);font-family:Arial,sans-serif;color:#172033}
-.app{width:100%;max-width:680px;background:white;border:1px solid #e1e7f2;border-radius:22px;padding:30px;box-shadow:0 14px 40px #24376e1a}
-.eyebrow{color:#3157d5;font-size:12px;font-weight:bold;letter-spacing:1.5px;text-transform:uppercase}h1{margin:9px 0;font-size:30px}.subtitle{color:#687386;line-height:1.55;margin:0 0 22px}
-.progress-wrap{height:8px;background:#e9eefb;border-radius:99px;overflow:hidden;margin:18px 0 24px}.progress{height:100%;width:0;background:#3157d5;transition:width .2s}
-.question-count{color:#687386;font-size:13px;font-weight:bold}.question{font-size:21px;line-height:1.4;margin:10px 0 18px}.answers{display:grid;gap:11px}
-.answer{display:flex;align-items:center;gap:12px;width:100%;padding:15px;border:1px solid #e1e7f2;border-radius:12px;background:#fbfcff;text-align:left;color:#172033;font-size:16px;cursor:pointer}
-.answer:hover,.answer.selected{border:2px solid #3157d5;background:#eef2ff;padding:14px}.letter{width:28px;height:28px;flex:0 0 28px;display:grid;place-items:center;border-radius:50%;background:#e9eefb;color:#3157d5;font-weight:bold}
-.actions{display:flex;justify-content:space-between;gap:12px;margin-top:24px}button.primary,button.secondary{border:0;border-radius:11px;padding:13px 20px;font-size:15px;font-weight:bold;cursor:pointer}
-button.primary{background:#3157d5;color:white}button.primary:hover{background:#2444b7}button.primary:disabled{background:#aab7df;cursor:not-allowed}button.secondary{background:#eef1f8;color:#172033}
-.hidden{display:none!important}.result{text-align:center;padding:15px 0 5px}.score-circle{width:132px;height:132px;margin:18px auto;border:9px solid #e7edff;border-top-color:#3157d5;border-radius:50%;display:grid;place-items:center;font-size:30px;font-weight:800;color:#3157d5}
-.result h2{font-size:25px;margin:10px 0}.result p{color:#687386;line-height:1.5}.review{text-align:left;margin-top:24px;display:grid;gap:12px}.review-item{border:1px solid #e1e7f2;border-radius:12px;padding:14px}.correct{color:#16834a;font-weight:bold}.incorrect{color:#c43d45;font-weight:bold}.review-item p{margin:7px 0 0;color:#687386;line-height:1.45}.footer{text-align:center;color:#687386;font-size:12px;margin-top:22px}
-@media(max-width:480px){.app{padding:22px 18px}h1{font-size:25px}.question{font-size:19px}.actions{flex-direction:column-reverse}.actions button{width:100%}}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Milestone 4 - Three Question Quiz</title>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<main class="app">
-<section id="quizScreen">
-<div class="eyebrow">Milestone 4 · JavaScript Project</div><h1>Three-Question Quiz</h1>
-<p class="subtitle">Answer all three questions and submit your answers to see your final score.</p>
-<div class="progress-wrap"><div class="progress" id="progress"></div></div>
-<div class="question-count" id="questionCount">QUESTION 1 OF 3</div>
-<h2 class="question" id="questionText"></h2><div class="answers" id="answers"></div>
-<div class="actions"><button class="secondary" id="restartButton" type="button">Restart quiz</button><button class="primary" id="nextButton" type="button" disabled>Next question</button></div>
-</section>
-<section id="resultScreen" class="result hidden" aria-live="polite">
-<div class="eyebrow">Quiz completed</div><h1>Your Result</h1><div class="score-circle" id="scoreCircle">0/3</div>
-<h2 id="resultTitle">Good effort!</h2><p id="resultMessage"></p><div class="review" id="review"></div>
-<div class="actions"><button class="primary" id="playAgainButton" type="button">Try again</button></div>
-</section>
-<div class="footer">Your answers are checked instantly. No account or internet connection is required.</div>
-</main>
-<script>
-const quizQuestions=[
-{question:"What does HTML stand for?",options:["HyperText Markup Language","HighText Machine Language","Hyper Transfer Main Language","Home Tool Markup Language"],correct:0,explanation:"HTML stands for HyperText Markup Language. It is used to structure web pages."},
-{question:"Which language is used to add interactivity to a web page?",options:["CSS","JavaScript","SQL","XML"],correct:1,explanation:"JavaScript adds behaviour and interactivity to web pages."},
-{question:"Which HTML element is used to create a hyperlink?",options:["<link>","<href>","<a>","<p>"],correct:2,explanation:"The <a> (anchor) element creates a hyperlink."}
-];
-let currentQuestion=0,selectedAnswers=[];
-const quizScreen=document.getElementById("quizScreen"),resultScreen=document.getElementById("resultScreen");
-const questionCount=document.getElementById("questionCount"),questionText=document.getElementById("questionText");
-const answersContainer=document.getElementById("answers"),nextButton=document.getElementById("nextButton"),progress=document.getElementById("progress");
-function showQuestion(){
- const item=quizQuestions[currentQuestion];
- questionCount.textContent=`QUESTION ${currentQuestion+1} OF ${quizQuestions.length}`;
- questionText.textContent=item.question;progress.style.width=`${currentQuestion/quizQuestions.length*100}%`;
- answersContainer.innerHTML="";nextButton.disabled=selectedAnswers[currentQuestion]===undefined;
- nextButton.textContent=currentQuestion===quizQuestions.length-1?"Submit quiz":"Next question";
- item.options.forEach((option,index)=>{
-  const button=document.createElement("button");button.type="button";button.className="answer";
-  if(selectedAnswers[currentQuestion]===index)button.classList.add("selected");
-  const letter=document.createElement("span");letter.className="letter";letter.textContent=String.fromCharCode(65+index);
-  const label=document.createElement("span");label.textContent=option;button.append(letter,label);
-  button.addEventListener("click",()=>{selectedAnswers[currentQuestion]=index;showQuestion()});
-  answersContainer.appendChild(button);
- });
-}
-function showResults(){
- const score=quizQuestions.reduce((total,item,index)=>total+(selectedAnswers[index]===item.correct?1:0),0);
- quizScreen.classList.add("hidden");resultScreen.classList.remove("hidden");progress.style.width="100%";
- document.getElementById("scoreCircle").textContent=`${score}/${quizQuestions.length}`;
- document.getElementById("resultTitle").textContent=score===3?"Excellent work!":score===2?"Well done!":"Keep practising!";
- document.getElementById("resultMessage").textContent=`You answered ${score} out of ${quizQuestions.length} questions correctly.`;
- const review=document.getElementById("review");review.innerHTML="";
- quizQuestions.forEach((item,index)=>{
-  const ok=selectedAnswers[index]===item.correct,card=document.createElement("div");card.className="review-item";
-  const heading=document.createElement("strong");heading.textContent=`${index+1}. ${item.question}`;
-  const status=document.createElement("div");status.className=ok?"correct":"incorrect";status.textContent=ok?"Correct":"Incorrect";
-  const detail=document.createElement("p");detail.textContent=`Correct answer: ${item.options[item.correct]}. ${item.explanation}`;
-  card.append(heading,status,detail);review.appendChild(card);
- });
-}
-nextButton.addEventListener("click",()=>{if(selectedAnswers[currentQuestion]===undefined)return;if(currentQuestion<quizQuestions.length-1){currentQuestion++;showQuestion()}else showResults()});
-function restartQuiz(){currentQuestion=0;selectedAnswers=[];resultScreen.classList.add("hidden");quizScreen.classList.remove("hidden");showQuestion()}
-document.getElementById("restartButton").addEventListener("click",restartQuiz);
-document.getElementById("playAgainButton").addEventListener("click",restartQuiz);
-showQuestion();
-</script>
-</body></html>
+  <main class="card">
+    <p class="tag">MILESTONE 4</p>
+    <h1>Quick Knowledge Quiz</h1>
+    <p class="intro">Answer these 3 questions and check your final score.</p>
+
+    <div id="quiz">
+      <div class="top-line">
+        <span id="counter">Question 1 of 3</span>
+        <span id="score">Score: 0</span>
+      </div>
+      <div class="track"><div id="progress"></div></div>
+      <h2 id="question"></h2>
+      <div id="options"></div>
+      <p id="feedback" aria-live="polite"></p>
+      <button id="next" disabled>Next</button>
+    </div>
+
+    <section id="result" class="hidden">
+      <div class="trophy">🏆</div>
+      <h2>Quiz Completed!</h2>
+      <p id="final-score"></p>
+      <p id="message"></p>
+      <button id="restart">Play Again</button>
+    </section>
+  </main>
+  <script src="script.js"></script>
+</body>
+</html>
